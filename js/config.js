@@ -10,9 +10,9 @@ export const CONFIG = {
   // de donación se oculta automáticamente.
   donacion: {
     textoBoton: "INVITAME UN DONSATUR",
-    alias: "TU.ALIAS.ACA",       // ← reemplazá por tu alias de Mercado Pago / banco
-    titular: "",                 // opcional, ej: "A. S." (no hace falta poner tu nombre completo)
-    link: "",                    // opcional, ej: un link de pago de Mercado Pago o cafecito.app
+    alias: "raulsolano",       // ← reemplazá por tu alias de Mercado Pago / banco
+    titular: "Raul Alvaro Solano",                 // opcional, ej: "A. S." (no hace falta poner tu nombre completo)
+    link: "https://alvarosolano-dev.github.io/curriculum_vitae/",                    // opcional, ej: un link de pago de Mercado Pago o cafecito.app
     mensaje: "Si esta herramienta te ahorró horas de desgrabar, podés bancar el proyecto.",
   },
 
