@@ -4,7 +4,7 @@ Convertí clases, reuniones, entrevistas y audios de WhatsApp en **informes Word
 
 Es una página web estática: **no hay servidor ni base de datos**. Todo corre en tu navegador y tu clave va directo de tu compu a Google o Anthropic. Nadie más la ve.
 
-👉 **Usala online:** `https://TU-USUARIO.github.io/desgrabador-inteligente/` *(reemplazá por tu link cuando la publiques; ver [GUIA_PUBLICAR_EN_GITHUB.md](GUIA_PUBLICAR_EN_GITHUB.md))*
+👉 **Usala online:** `https://TU-USUARIO.github.io/desgrabador-inteligente/` 
 
 ---
 
