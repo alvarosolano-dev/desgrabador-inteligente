@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Desgrabador Inteligente · by AS</title>
+  <meta name="description" content="Desgrabá audios y convertilos en documentos Word o PDF con tu propia API key de Gemini (gratis) o Claude Haiku. Todo corre en tu navegador.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0c0f" media="(prefers-color-scheme: dark)">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://generativelanguage.googleapis.com https://api.anthropic.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <!-- Íconos (SVG de trazo, sin emojis) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  </svg>
+
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+
+  <header class="barra-superior">
+    <div class="contenedor barra-interior">
+      <a class="marca" href="./" aria-label="Desgrabador Inteligente, inicio">
+        <img src="assets/icono.svg" alt="" width="26" height="26">
+        <span>Desgrabador <span class="marca-sub">Inteligente</span></span>
+      </a>
+      <span class="firma">by AS</span>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <section class="intro">
+      <h1>Convertí audios en documentos listos para usar.</h1>
+      <p>Clases, reuniones o entrevistas a Word o PDF, con tu propia API key. Todo sucede en tu navegador.</p>
+    </section>
+
+    <form class="flujo" id="formulario" novalidate>
+      <!-- 1. Motor y clave -->
+      <section class="bloque" aria-labelledby="t-motor">
+        <header class="bloque-cab">
+          <span class="num" aria-hidden="true">1</span>
+          <div>
+            <h2 id="t-motor">Motor de IA</h2>
+            <p class="ayuda-txt">Elegí con qué servicio procesar el audio.</p>
+          </div>
+        </header>
+
+        <fieldset class="segmentado">
+          <legend class="sr-only">Motor de IA</legend>
+          <label><input type="radio" name="motor" value="gemini" checked><span>Google Gemini <small class="pill pill-ok">Gratis</small></span></label>
+          <label><input type="radio" name="motor" value="claude"><span>Claude Haiku <small class="pill">Pago por uso</small></span></label>
+        </fieldset>
+        <p id="desc-motor" class="ayuda-txt">Gemini escucha el audio directamente. Ideal para empezar.</p>
+
+        <div class="campo">
+          <label for="api-key" id="label-key">API key de Gemini</label>
+          <div class="input-con-boton">
+            <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Pegá tu clave acá" aria-describedby="nota-clave">
+            <button id="btn-ver-key" type="button" class="btn-icono" aria-label="Mostrar u ocultar la clave" title="Mostrar u ocultar"><svg class="ico"><use href="#i-eye"/></svg></button>
+          </div>
+          <p id="nota-clave" class="nota-segura"><svg class="ico ico-sm"><use href="#i-lock"/></svg>Tu clave va directo de tu navegador a Google o Anthropic. No pasa por ningún otro servidor.</p>
+        </div>
+
+        <div class="fila-entre">
+          <label class="interruptor">
+            <input id="recordar-key" type="checkbox" role="switch">
+            <span class="interruptor-pista" aria-hidden="true"></span>
+            Recordar en este navegador
+          </label>
+          <button id="btn-borrar-key" type="button" class="btn-texto">Borrar clave guardada</button>
+        </div>
+
+        <details class="desplegable" id="ayuda-gemini">
+          <summary><svg class="ico ico-sm chevron"><use href="#i-chevron"/></svg>Cómo obtener una clave gratis de Gemini</summary>
+          <ol class="pasos">
+            <li>Entrá a <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a> con tu cuenta de Google.</li>
+            <li>Tocá <strong>Create API key</strong> y, si te lo pide, <strong>Create API key in new project</strong>.</li>
+            <li>Copiá la clave (empieza con <code>AQ.</code> o <code>AIza</code>) y pegala arriba.</li>
+          </ol>
+          <p class="ayuda-txt">El plan gratis tiene un límite diario. En ese plan Google puede usar lo que envíes para mejorar sus productos: evitá audios confidenciales.</p>
+        </details>
+        <details class="desplegable" id="ayuda-claude" hidden>
+          <summary><svg class="ico ico-sm chevron"><use href="#i-chevron"/></svg>Cómo obtener una clave de Claude</summary>
+          <ol class="pasos">
+            <li>Creá tu cuenta en <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>.</li>
+            <li>En <strong>Billing</strong> cargá un saldo mínimo. Un informe de una clase de una hora suele costar centavos de dólar.</li>
+            <li>En <strong>API Keys</strong>, tocá <strong>Create Key</strong> y copiala (empieza con <code>sk-ant-</code>). Se muestra una sola vez.</li>
+          </ol>
+          <p class="ayuda-txt">Con Claude el audio se transcribe en tu equipo y no se sube a ningún lado: a Anthropic sólo le llega el texto.</p>
+        </details>
+
+        <details class="desplegable">
+          <summary><svg class="ico ico-sm chevron"><use href="#i-chevron"/></svg>Opciones avanzadas</summary>
+          <div id="opciones-gemini" class="campo">
+            <label for="modelo-gemini">Modelo de Gemini</label>
+            <select id="modelo-gemini"><option value="auto">Automático (recomendado)</option></select>
+            <p class="ayuda-txt">En automático, si un modelo está saturado se prueba el siguiente.</p>
+          </div>
+          <div id="opciones-claude" class="campo" hidden>
+            <label for="calidad-whisper">Calidad de la transcripción local</label>
+            <select id="calidad-whisper"></select>
+            <p class="ayuda-txt">La primera vez se descarga el modelo de voz y queda guardado. Con placa de video moderna es mucho más rápido; una hora de audio puede tardar entre 5 y 30 minutos.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2. Archivos -->
+      <section class="bloque" aria-labelledby="t-archivos">
+        <header class="bloque-cab">
+          <span class="num" aria-hidden="true">2</span>
+          <div>
+            <h2 id="t-archivos">Archivos</h2>
+            <p class="ayuda-txt">El audio es obligatorio. El PDF ayuda a escribir bien nombres y términos técnicos.</p>
+          </div>
+        </header>
+
+        <label class="zona" id="zona-audio">
+          <input id="audio" type="file" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg,.opus,.flac,.aac,.mp4,.webm">
+          <span class="zona-ico"><svg class="ico"><use href="#i-mic"/></svg></span>
+          <span class="zona-txt">
+            <strong>Audio</strong>
+            <span id="nombre-audio">Arrastrá el archivo o hacé clic para elegirlo</span>
+            <small>MP3, WAV, M4A, OGG, OPUS, FLAC o MP4</small>
+          </span>
+          <span class="zona-accion"><svg class="ico ico-sm"><use href="#i-upload"/></svg></span>
+        </label>
+        <audio id="reproductor" controls hidden></audio>
+
+        <label class="zona zona-secundaria" id="zona-pdf">
+          <input id="pdf" type="file" accept="application/pdf,.pdf">
+          <span class="zona-ico"><svg class="ico"><use href="#i-doc"/></svg></span>
+          <span class="zona-txt">
+            <strong>PDF de contexto <small class="pill">Opcional</small></strong>
+            <span id="nombre-pdf">Apuntes, normativa o glosario</span>
+          </span>
+          <span class="zona-accion"><svg class="ico ico-sm"><use href="#i-upload"/></svg></span>
+        </label>
+        <button id="btn-quitar-pdf" type="button" class="btn-texto" hidden><svg class="ico ico-sm"><use href="#i-x"/></svg>Quitar PDF</button>
+      </section>
+
+      <!-- 3. Estilo -->
+      <section class="bloque" aria-labelledby="t-modo">
+        <header class="bloque-cab">
+          <span class="num" aria-hidden="true">3</span>
+          <div>
+            <h2 id="t-modo">Tipo de documento</h2>
+            <p class="ayuda-txt">Define el tono y la estructura del resultado.</p>
+          </div>
+        </header>
+        <fieldset id="modos" class="modos">
+          <legend class="sr-only">Tipo de documento</legend>
+        </fieldset>
+      </section>
+
+      <!-- 4. Acción -->
+      <section class="bloque bloque-accion" aria-label="Procesar">
+        <p id="error" class="alerta" role="alert" hidden></p>
+        <div class="fila-accion">
+          <button id="btn-procesar" type="button" class="btn-primario">Desgrabar</button>
+          <button id="btn-cancelar" type="button" class="btn-secundario" hidden>Cancelar</button>
+        </div>
+        <div id="progreso" class="progreso" hidden>
+          <div class="barra" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="100"><div id="barra-relleno" class="barra-relleno"></div></div>
+          <p id="estado" class="estado" aria-live="polite"></p>
+        </div>
+      </section>
+    </form>
+
+    <!-- Resultado -->
+    <section id="vista-previa-wrap" class="resultado" aria-labelledby="t-resultado" hidden>
+      <header class="resultado-cab">
+        <div>
+          <h2 id="t-resultado">Resultado</h2>
+          <p id="info-modelo" class="ayuda-txt"></p>
+        </div>
+        <div id="card-resultado" class="herramientas" hidden>
+          <button id="btn-word" type="button" class="btn-primario btn-chico"><svg class="ico ico-sm"><use href="#i-download"/></svg>Word</button>
+          <button id="btn-pdf" type="button" class="btn-secundario btn-chico"><svg class="ico ico-sm"><use href="#i-download"/></svg>PDF</button>
+          <button id="btn-md" type="button" class="btn-secundario btn-chico"><svg class="ico ico-sm"><use href="#i-download"/></svg>Markdown</button>
+          <button id="btn-copiar" type="button" class="btn-secundario btn-chico"><svg class="ico ico-sm"><use href="#i-copy"/></svg><span>Copiar</span></button>
+        </div>
+      </header>
+      <article id="vista-previa" class="documento" tabindex="0" aria-label="Vista previa del documento"></article>
+      <details id="det-transcripcion" class="desplegable" hidden>
+        <summary><svg class="ico ico-sm chevron"><use href="#i-chevron"/></svg>Ver la transcripción automática sin procesar</summary>
+        <pre id="transcripcion-cruda"></pre>
+      </details>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie-interior">
+      <div id="card-donacion" class="donacion">
+        <button id="btn-donar" type="button" class="btn-donar" aria-expanded="false" aria-controls="donacion-box"></button>
+        <div id="donacion-box" class="donacion-box" hidden></div>
+      </div>
+      <p class="creditos">Desarrollado <strong id="credito">by AS</strong> <span aria-hidden="true">·</span> v3.1 <span aria-hidden="true">·</span> <a href="https://github.com/" id="link-repo" target="_blank" rel="noopener">Código abierto</a></p>
+    </div>
+  </footer>
+
+  <!-- Documento que se usa al imprimir / guardar como PDF -->
+  <div id="documento-impresion" class="documento solo-impresion"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
