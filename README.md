@@ -85,19 +85,6 @@ js/exportar.js              Markdown → vista previa HTML, Word (.docx) y PDF
 vendor/                     SDKs de Anthropic y Google y la librería docx, empaquetados
 ```
 
-### Personalizar
-
-Editá **`js/config.js`**:
-
-```js
-donacion: {
-  textoBoton: "INVITAME UN DONSATUR",
-  alias: "TU.ALIAS.ACA",   // ← tu alias
-  link: "",                // opcional: link de pago
-},
-```
-
-Para cambiar o agregar estilos de informe, editá `js/prompts.js`.
 
 ### Probar en tu compu
 
